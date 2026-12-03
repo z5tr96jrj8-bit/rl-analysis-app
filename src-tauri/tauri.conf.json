@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RL Analysis",
+  "version": "2.0.0",
+  "identifier": "app.rlanalysis.desktop",
+  "build": { "beforeBuildCommand": "npm run build", "beforeDevCommand": "npm run dev", "devUrl": "http://localhost:5173", "frontendDist": "../dist" },
+  "app": { "windows": [{ "title": "RL Analysis", "width": 1400, "height": 900, "fullscreen": false, "maximized": true }], "security": { "csp": null } },
+  "bundle": { "active": true, "targets": ["nsis", "dmg", "app"], "icon": ["icons/icon.png"] }
+}
