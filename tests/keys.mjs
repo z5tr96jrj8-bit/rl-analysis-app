@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] });
+const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
+let ok = true; const check = (n, c, x = "") => { console.log(c ? "OK  " : "FAIL", n, x); if (!c) ok = false; };
+await p.goto("http://localhost:4173/"); await p.waitForSelector("#view-home");
+await p.getByText("Nouveau match").first().click(); await p.fill("#f-home", "A"); await p.fill("#f-away", "B"); await p.click(".nm-cta");
+await p.getByText("Coup d'envoi").first().click(); await p.waitForTimeout(300);
+const tags = async () => { await p.waitForTimeout(600); return p.evaluate(() => new Promise(r => { const q = indexedDB.open("rl-analysis"); q.onsuccess = () => { const g = q.result.transaction("kv").objectStore("kv").getAll(); g.onsuccess = () => r(g.result.filter(m => m.tags).flatMap(m => m.tags.map(t => t.team + ":" + t.ev))); }; })); };
+await p.keyboard.press("1"); await p.keyboard.press("3"); let t = await tags();
+check("touches 1 et 3 posent 2 tags (domicile)", t.length === 2 && t.every(x => x.startsWith("home")), JSON.stringify(t));
+await p.keyboard.press("Shift+Digit1"); t = await tags();
+check("Maj+1 pose un tag extérieur", t.length === 3 && t.filter(x=>x.startsWith("away")).length===1, JSON.stringify(t));
+await p.keyboard.press("Backspace"); t = await tags();
+check("Retour arrière supprime le dernier tag", t.length === 2, JSON.stringify(t));
+await b.close(); process.exit(ok ? 0 : 1);

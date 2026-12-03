@@ -6,7 +6,7 @@ await p.getByText("Nouveau match").first().click();
 await p.fill("#f-home", "A"); await p.fill("#f-away", "B"); await p.click(".nm-cta");
 await p.getByText("Coup d'envoi").first().click(); await p.waitForTimeout(300);
 const add = (n) => p.evaluate((n) => { for (let i = 0; i < n; i++) document.querySelectorAll("#events button.pb[data-team=home]:not(.flag)")[i % 6].click(); }, n);
-await add(500);
+await add(900);
 const c = await p.context().newCDPSession(p);
 await c.send("Profiler.enable"); await c.send("Profiler.start");
 await add(60);

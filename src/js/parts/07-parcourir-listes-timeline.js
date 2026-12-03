@@ -146,6 +146,20 @@
     }
     return { dur: dur, now: now };
   }
+  var tlWin = { lo: 0, hi: 1, zoom: 1 }, tlScrollRaf = 0;
+  (function () {
+    var sc = $("tl-scroll");
+    if (!sc) return;
+    sc.addEventListener("scroll", function () {
+      if (tlScrollRaf) return;
+      tlScrollRaf = requestAnimationFrame(function () {
+        tlScrollRaf = 0;
+        var m = cur(); if (!m || panelMode) return;
+        var w = sc.scrollWidth || 1, lo = sc.scrollLeft / w, hi = (sc.scrollLeft + sc.clientWidth) / w;
+        if (tlWin.zoom !== prefs.tlZoom || lo < tlWin.lo || hi > tlWin.hi) { var keep = sc.scrollLeft; renderTimeline(m); sc.scrollLeft = keep; }
+      });
+    }, { passive: true });
+  })();
   function tlPos(m, t) { return isVideo(m) ? t.v : matchTime(t.p, t.t); }
   function renderTimeline(m) {
     var ax = tlAxis(m);
@@ -159,6 +173,10 @@
       tk.style.left = (s / ax.dur * 100) + "%";
       ticks.appendChild(tk);
     }
+    /* Virtualisation : seuls les clips proches de la zone visible sont dessinés (la zone se redessine au défilement). */
+    var scEl = $("tl-scroll"), swid = scEl.scrollWidth || 1, vw = scEl.clientWidth / swid;
+    var winLo = Math.max(0, scEl.scrollLeft / swid - vw), winHi = Math.min(1, scEl.scrollLeft / swid + 2 * vw);
+    tlWin = { lo: winLo, hi: winHi, zoom: prefs.tlZoom };
     var rows = $("tl-rows"); rows.textContent = "";
     var labels = $("tl-labels"); labels.textContent = "";
     var allTl = tlRows(m);
@@ -182,6 +200,7 @@
       r.tags.slice().sort(function (a, b) { return (tlPos(m, a) || 0) - (tlPos(m, b) || 0); }).forEach(function (t, ti) {
         var x = tlPos(m, t); if (x == null) return;
         var x0 = Math.max(0, x - pre(t));
+        if (ax.dur > 0 && t.id !== currentTagId && t.id !== tlEdit && ((x + post(t)) / ax.dur < winLo || x0 / ax.dur > winHi)) return;
         var b = el("button", "tl-block" + (t.id === currentTagId ? " is-current" : "") + (t.id === tlEdit ? " editing" : ""));
         b.type = "button"; b.dataset.tl = t.id;
         b.style.background = r.color; b.style.color = textOn(r.color);

@@ -9,7 +9,7 @@
   setInterval(renderClock, 250);
   initCloud();
   /* Version autonome : les fichiers sont remis directement au navigateur. */
-  var MIME = { csv: "text/csv;charset=utf-8", json: "application/json", mp4: "video/mp4", webm: "video/webm" };
+  var MIME = { rla: "application/json", csv: "text/csv;charset=utf-8", json: "application/json", mp4: "video/mp4", webm: "video/webm" };
   downloads = { save: function (r) {
     return new Promise(function (resolve, reject) {
       try {
@@ -29,7 +29,7 @@
   $("btn-backup").addEventListener("click", function () {
     savePos(true); saveLocal();
     var d = new Date(), stamp = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-    downloads.save({ filename: "carnet-de-tags_sauvegarde_" + stamp + ".json", data: JSON.stringify({ app: "carnet-de-tags", v: 1, all: matches }) })
+    downloads.save({ filename: "rl-analysis_sauvegarde_" + stamp + ".rla", data: JSON.stringify({ app: "carnet-de-tags", v: 1, all: matches }) })
       .then(function () { showToast("Sauvegarde complète enregistrée dans tes téléchargements.", false); },
             function () { showToast("La sauvegarde n'a pas pu être enregistrée.", false); });
   });
