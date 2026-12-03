@@ -9,5 +9,9 @@
     "preview": "vite preview",
     "test": "node tests/run.mjs"
   },
-  "devDependencies": { "vite": "^6.0.0", "playwright": "*" }
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "playwright": "*",
+    "vite": "^6.0.0"
+  }
 }
