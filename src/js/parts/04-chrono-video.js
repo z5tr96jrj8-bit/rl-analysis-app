@@ -83,14 +83,14 @@
     $("video-msg").hidden = true;
   }
   /* ============ Vidéos gardées sur l'appareil (stockage privé du site) ============ */
-  var VS_KEY = "carnet-de-tags.videos";
+  var VS_KEY = "rl2.videos";
   var vsMeta = {};   // id du match -> { name, size }
   try { vsMeta = JSON.parse(localStorage.getItem(VS_KEY) || "{}") || {}; } catch (e) { vsMeta = {}; }
   function vsSaveMeta() { try { localStorage.setItem(VS_KEY, JSON.stringify(vsMeta)); } catch (e) {} }
   var vsOk = !!(navigator.storage && navigator.storage.getDirectory && window.Worker && window.Blob);
   var vsJob = null;     // { id, p } enregistrement en cours
   var vsLoading = null; // id du match dont on relit la vidéo
-  function vsDir() { return navigator.storage.getDirectory().then(function (r) { return r.getDirectoryHandle("videos", { create: true }); }); }
+  function vsDir() { return navigator.storage.getDirectory().then(function (r) { return r.getDirectoryHandle("rl2-videos", { create: true }); }); }
   function vsGet(id) {
     var meta = vsMeta[id]; if (!vsOk || !meta) return Promise.resolve(null);
     return vsDir().then(function (d) { return d.getFileHandle(id); }).then(function (h) { return h.getFile(); })
@@ -102,7 +102,7 @@
     if (!vsOk) return Promise.resolve();
     return vsDir().then(function (d) { return d.removeEntry(id); }).catch(function () {});
   }
-  var VS_WORKER = "onmessage=async function(e){var id=e.data.id,file=e.data.file;try{var r=await navigator.storage.getDirectory();var d=await r.getDirectoryHandle('videos',{create:true});var fh=await d.getFileHandle(id,{create:true});var h=await fh.createSyncAccessHandle();h.truncate(0);var CH=8388608,off=0,last=0;while(off<file.size){var b=new Uint8Array(await file.slice(off,off+CH).arrayBuffer());var n=h.write(b,{at:off});if(n!==b.byteLength)throw new Error('write');off+=b.byteLength;if(off-last>=33554432||off>=file.size){last=off;postMessage({p:off/file.size});}}h.flush();h.close();postMessage({done:true});}catch(err){try{var r2=await navigator.storage.getDirectory();var d2=await r2.getDirectoryHandle('videos',{create:true});await d2.removeEntry(id);}catch(x){}postMessage({error:String(err&&err.name||err)});}};";
+  var VS_WORKER = "onmessage=async function(e){var id=e.data.id,file=e.data.file;try{var r=await navigator.storage.getDirectory();var d=await r.getDirectoryHandle('rl2-videos',{create:true});var fh=await d.getFileHandle(id,{create:true});var h=await fh.createSyncAccessHandle();h.truncate(0);var CH=8388608,off=0,last=0;while(off<file.size){var b=new Uint8Array(await file.slice(off,off+CH).arrayBuffer());var n=h.write(b,{at:off});if(n!==b.byteLength)throw new Error('write');off+=b.byteLength;if(off-last>=33554432||off>=file.size){last=off;postMessage({p:off/file.size});}}h.flush();h.close();postMessage({done:true});}catch(err){try{var r2=await navigator.storage.getDirectory();var d2=await r2.getDirectoryHandle('rl2-videos',{create:true});await d2.removeEntry(id);}catch(x){}postMessage({error:String(err&&err.name||err)});}};";
   function vsSave(m, file) {
     if (!vsOk || vsJob || !file) return;
     var id = m.id;

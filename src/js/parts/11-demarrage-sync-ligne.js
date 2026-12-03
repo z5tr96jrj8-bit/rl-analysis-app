@@ -35,7 +35,7 @@
   });
 
   /* ============ Synchronisation en ligne, facultative (base Supabase de l'utilisateur) ============ */
-  var SYNC_KEY = "carnet-de-tags.sync";
+  var SYNC_KEY = "rl2.sync";
   /* Base du propriétaire de ce site. La clé « publishable » est faite pour être publique : l'accès aux données dépend du compte et des règles de la base. */
   var SYNC_DEFAULT = { url: "https://ywsxfikvjaxlwtzpogck.supabase.co", key: "sb_publishable_hgZrsWt9l1R2LaE78y_vaQ_7oykggbZ" };
   var sync = null;   // { url, key, email, refresh, access, exp }

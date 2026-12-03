@@ -7,7 +7,7 @@
   function atIc(n, s, col, sw) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (col ? ' style="color:' + col + '"' : '') + '>' + AT_I[n] + '</svg>'; }
   function atBtn(cls, html, title, fn) { var b = el("button", cls); b.type = "button"; b.innerHTML = html; if (title) { b.title = title; b.setAttribute("aria-label", title); } if (fn) b.addEventListener("click", fn); return b; }
   function atSpan(cls, html) { var s = el("span", cls); if (html) s.innerHTML = html; return s; }
-  var AT_KEY = "rl-atelier.v1", at = { hidden: {}, tab: "codes", open: null, star: false, lay: "code", zoomSet: false };
+  var AT_KEY = "rl2.atelier", at = { hidden: {}, tab: "codes", open: null, star: false, lay: "code", zoomSet: false };
   try { var atS = JSON.parse(localStorage.getItem(AT_KEY) || "null"); if (atS) { at.hidden = atS.hidden || {}; at.lay = atS.lay === "ana" ? "ana" : "code"; at.zoomSet = !!atS.zoomSet; } } catch (e) {}
   function atSave() { try { localStorage.setItem(AT_KEY, JSON.stringify({ hidden: at.hidden, lay: at.lay, zoomSet: at.zoomSet })); } catch (e) {} }
   var atUndo = null;
