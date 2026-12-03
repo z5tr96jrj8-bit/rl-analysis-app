@@ -21,4 +21,4 @@ const body = () => ({
   name: "inject-body",
   transformIndexHtml: (html) => html.replace("<!--BODY-->", readFileSync("src/body.html", "utf8")),
 });
-export default defineConfig({ plugins: [assembleParts(), body()], build: { target: "es2022", cssCodeSplit: false } });
+export default defineConfig({ base: "./", plugins: [assembleParts(), body()], build: { target: "es2022", cssCodeSplit: false } });
