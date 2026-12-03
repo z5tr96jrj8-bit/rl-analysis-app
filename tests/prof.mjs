@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] });
+const p = await b.newPage({ viewport: { width: 1180, height: 820 } });
+await p.goto("http://localhost:4174/"); await p.waitForSelector("#view-home");
+await p.getByText("Nouveau match").first().click();
+await p.fill("#f-home", "A"); await p.fill("#f-away", "B"); await p.click(".nm-cta");
+await p.getByText("Coup d'envoi").first().click(); await p.waitForTimeout(300);
+const add = (n) => p.evaluate((n) => { for (let i = 0; i < n; i++) document.querySelectorAll("#events button.pb[data-team=home]:not(.flag)")[i % 6].click(); }, n);
+await add(500);
+const c = await p.context().newCDPSession(p);
+await c.send("Profiler.enable"); await c.send("Profiler.start");
+await add(60);
+const { profile } = await c.send("Profiler.stop");
+const self = new Map(), byId = new Map(profile.nodes.map(n => [n.id, n]));
+const dt = profile.timeDeltas; profile.samples.forEach((id, i) => { const n = byId.get(id); const k = n.callFrame.functionName + ":" + n.callFrame.lineNumber; self.set(k, (self.get(k) || 0) + dt[i]); });
+[...self].sort((a, b) => b[1] - a[1]).slice(0, 12).forEach(([k, v]) => console.log((v / 1000).toFixed(0).padStart(6), "ms", k));
+await b.close();

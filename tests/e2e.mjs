@@ -1,0 +1,24 @@
+import { chromium } from "playwright";
+const url = process.argv[2] || "http://localhost:4173/";
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] });
+const p = await b.newPage({ viewport: { width: 1180, height: 820 } });
+const errs = []; p.on("pageerror", e => errs.push(String(e)));
+let ok = true; const check = (n, c, x = "") => { console.log(c ? "OK  " : "FAIL", n, x); if (!c) ok = false; };
+await p.goto(url); await p.waitForSelector("#view-home");
+await p.getByText("Nouveau match").first().click();
+await p.fill("#f-home", "Rennes"); await p.fill("#f-away", "Metz");
+await p.click(".nm-cta"); await p.waitForTimeout(500);
+await p.screenshot({ path: "shots/new-match.png" });
+await p.getByText("Coup d'envoi").first().click(); await p.waitForTimeout(300);
+const btns = await p.locator("#events button:visible").elementHandles();
+check("boutons de panel affichés", btns.length > 5, btns.length);
+const t0 = Date.now();
+const vis = p.locator("#events button.pb[data-team=home]:not(.flag)");
+for (let i = 0; i < 300; i++) { await vis.nth(i % 6).click(); }
+const ms = Date.now() - t0; check("300 tags ajoutés", true, ms + " ms (" + (ms / 300).toFixed(1) + " ms/tag)");
+await p.waitForTimeout(800);
+await p.reload(); await p.waitForSelector("#view-home");
+const saved = await p.evaluate(() => Object.values(window.RLStore.loaded.matches).map(m => (m.tags || []).length));
+check("données conservées après rechargement", saved.includes(300), JSON.stringify(saved));
+check("aucune erreur JS", errs.length === 0, errs.join("|"));
+await b.close(); process.exit(ok ? 0 : 1);
